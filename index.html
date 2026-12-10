@@ -23,7 +23,7 @@ h2{font:700 21px/1.2 'Fredoka',system-ui,sans-serif;margin:28px 0 10px}
 .chip.on{background:var(--a);border-color:var(--a);color:var(--on)}
 .chip.on small,.chip.on s{color:var(--on)}
 .chip:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
-.dur{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dur{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.dur .chip{padding:10px 2px;font-size:12px;min-width:0;text-align:center}.dur .chip b{font-size:13px}.dur small.pr{display:block;font-size:9px;line-height:1.2;font-weight:700;color:var(--hot)}.dur .chip.on small.pr{color:inherit}
 .dur .chip{text-align:left;padding:12px}
 .dur b{font-size:17px}
 s{color:var(--mut);font-size:13px}
@@ -79,7 +79,7 @@ input[type=text],input[type=tel],select{width:100%;padding:12px;border-radius:12
 <li>Menjaga semua item yang ada di ruangan.</li>
 <li>Jika ada alat elektronik yang rusak dan terindikasi oleh customer terkait, customer bertanggung jawab atas biaya perbaikan atau penggantian.</li>
 <li>Ruangan harus selalu dalam keadaan tertutup.</li>
-<li>Jam operasional Senin sampai Jumat 13.00–22.00, Sabtu dan Minggu 09.00–00.00.</li>
+<li>Jam operasional Senin sampai Jumat 08.00–22.00, Sabtu dan Minggu 08.00–00.00.</li>
 <li>Tidak mengotak-atik sistem PlayStation, Nintendo, dan semua platform yang tersedia di TV.</li>
 </ol>
 <label class="agree"><input type="checkbox" id="ag"><span>Saya sudah membaca dan menyetujui semua syarat dan ketentuan di atas.</span></label>
@@ -93,14 +93,14 @@ input[type=text],input[type=tel],select{width:100%;padding:12px;border-radius:12
 
 <script>
 const $=id=>document.getElementById(id);
-const P={1:70,2:120,3:150};
+const P={1:70,2:120,3:150,4:170},NORM={4:280};
 const rp=k=>'Rp'+(k*1000).toLocaleString('id-ID');
 const t=(h,m=0)=>String(h%24).padStart(2,'0')+'.'+String(m).padStart(2,'0');
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DN=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],MN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 const now=new Date(Date.now()+(420+new Date().getTimezoneOffset())*6e4); // waktu WIB
 const days=[...Array(14)].map((_,i)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);return{d,i,dow:d.getDay(),key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}});
-const hrs=dow=>dow%6===0?[9,24]:[13,22];
+const hrs=dow=>dow%6===0?[8,24]:[8,22];
 const API='https://playroom-api.imambaihaqim-mib.workers.dev';
 const B={};
 
@@ -120,7 +120,7 @@ function draw(){
   const day=cur(),[o,c]=hrs(day.dow);
   if(S.start!==null&&!ok(day,S.start,S.dur))S.start=null;
   $('days').innerHTML=days.map(x=>`<button class="chip${x.i===S.di?' on':''}" data-i="${x.i}"><small>${x.i===0?'Hari ini':DN[x.dow]}</small><b>${x.d.getDate()}</b><small>${MN[x.d.getMonth()]}</small></button>`).join('');
-  $('dur').innerHTML=[1,2,3].map(n=>`<button class="chip${n===S.dur?' on':''}" data-d="${n}">${n} jam<br><b>${rp(P[n])}</b></button>`).join('');
+  $('dur').innerHTML=[1,2,3,4].map(n=>`<button class="chip${n===S.dur?' on':''}" data-d="${n}">${n} jam<br><b>${rp(P[n])}</b>${NORM[n]?`<br><s>${rp(NORM[n])}</s><small class="pr">Promo akhir tahun</small>`:''}</button>`).join('');
   let h='';for(let s=o;s<c;s++)h+=`<button class="chip${s===S.start?' on':''}" data-s="${s}"${ok(day,s,S.dur)?'':' disabled'}>${t(s)}</button>`;
   $('slots').innerHTML=h;
   $('hours').textContent=`Buka ${t(o)}–${t(c)}. Jam yang dicoret sudah terisi atau ditutup untuk pembersihan.`;
@@ -128,7 +128,7 @@ function draw(){
   if(S.start===null){sm.hidden=true}else{
     const sh=st(day.key)[S.start-1]==='b',m=sh?10:0;
     sm.hidden=false;
-    sm.innerHTML=`<b>${DN[day.dow]}, ${day.d.getDate()} ${MN[day.d.getMonth()]}</b><br>Masuk ${t(S.start,m)}, keluar ${t(S.start+S.dur,m)} (${S.dur} jam)<br>Total <b>${rp(P[S.dur])}</b>`+(sh?`<p class="hint">Ada booking sebelumnya, jadi ruangan dibersihkan 10 menit dan sesi kamu bergeser 10 menit. Jam ${t(S.start+S.dur)} otomatis ditutup.</p>`:'');
+    sm.innerHTML=`<b>${DN[day.dow]}, ${day.d.getDate()} ${MN[day.d.getMonth()]}</b><br>Masuk ${t(S.start,m)}, keluar ${t(S.start+S.dur,m)} (${S.dur} jam)<br>Total <b>${rp(P[S.dur])}</b>${NORM[S.dur]?` <s>${rp(NORM[S.dur])}</s>`:''}`+(sh?`<p class="hint">Ada booking sebelumnya, jadi ruangan dibersihkan 10 menit dan sesi kamu bergeser 10 menit. Jam ${t(S.start+S.dur)} otomatis ditutup.</p>`:'');
   }
   chk();
 }
